@@ -16,7 +16,7 @@
     "screenshots": "npm run build && node scripts/generate-readme-images.mjs"
   },
   "dependencies": {
-    "@capacitor/local-notifications": "^8.2.1"
+    "@capacitor/local-notifications": "^9.0.0"
   },
   "devDependencies": {
     "@capacitor/android": "^9.0.0",
