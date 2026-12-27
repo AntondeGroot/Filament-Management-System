@@ -3,13 +3,14 @@
  * state select and the saving.
  *
  * What it cannot work out for itself comes in through `p`: the escape, the
- * swatch it belongs to, whether drying is being tracked at all, and the bore
- * color, which is arithmetic on the hex that belongs to Color. */
+ * swatch it belongs to, and whether drying is being tracked at all. */
+
+import * as Finish from "./finish.js";
 
 export const formHTML = (s, p) => `
   <h2>${p.existing ? "Edit roll" : "Add a roll"}</h2>
   <div style="display:flex;gap:11px;align-items:center;margin:-4px 0 14px">
-    <div class="disc" style="--c:${p.esc(p.w.hex)};--bore:${p.bore};--fill:1;width:46px;height:46px">
+    <div class="disc" style="${Finish.discVars(p.w, p.esc)};--fill:1;width:46px;height:46px">
       <div class="flange"></div><div class="wind"></div><div class="hub"></div>
     </div>
     <div style="min-width:0">
@@ -62,7 +63,7 @@ export const formHTML = (s, p) => `
 export const detailHTML = (s, p) => `
   <h2>${p.esc(p.w.brand)} ${p.esc(p.w.colorName)}</h2>
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
-    <div class="disc" style="--c:${p.esc(p.w.hex)};--bore:${p.bore};--fill:${p.fill};width:58px;height:58px">
+    <div class="disc" style="${Finish.discVars(p.w, p.esc)};--fill:${p.fill};width:58px;height:58px">
       <div class="flange"></div><div class="wind"></div><div class="hub"></div>
     </div>
     <div>

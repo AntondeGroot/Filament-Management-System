@@ -4,6 +4,13 @@
 
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) || 0);
 
+/* Accept 1b1b1d, #1b1b1d or #1B1 and settle on one canonical form. */
+export function cleanHex(typed) {
+  let x = (typed || "").trim().replace(/^#/, "");
+  if (/^[0-9a-f]{3}$/i.test(x)) x = x.split("").map(c => c + c).join("");
+  return /^[0-9a-f]{6}$/i.test(x) ? "#" + x.toUpperCase() : null;
+}
+
 export const readable = hex => {
   const [r, g, b] = rgb(hex);
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.56 ? "#16181D" : "#F2F1ED";

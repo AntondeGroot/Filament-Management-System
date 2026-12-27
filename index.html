@@ -197,7 +197,7 @@ body.dragging .unit-head[data-grip]{cursor:grabbing}
    a paler color than the one it actually is. Exactly the reading you go to
    this list to make. The grooves are dark-only now, so the color can be lost
    to shadow but never washed out. */
-.disc .wind{position:absolute;left:50%;top:50%;width:calc(24% + 52% * var(--fill,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background-color:var(--c,#888);background-image:repeating-radial-gradient(circle,transparent 0 2px,rgba(0,0,0,.07) 2px 3px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);transition:width .25s ease}
+.disc .wind{position:absolute;left:50%;top:50%;width:calc(24% + 52% * var(--fill,1));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background-color:var(--c,#888);background-image:repeating-radial-gradient(circle,transparent 0 2px,rgba(0,0,0,.07) 2px 3px),var(--finish,none);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);transition:width .25s ease}
 /* The bore is a hole, so it is drawn as shadow over the winding rather than as
    a color of its own: always darker than the filament, never lighter. It used
    to be a flat grey disc ringed in white, which on a black roll put a pale
@@ -370,6 +370,7 @@ body.dragging{cursor:grabbing;user-select:none}
    anything left to find. */
 .swatch{display:flex;align-items:center;flex-wrap:wrap;gap:12px;width:100%;padding:15px 50px 15px 10px;border:0;text-align:left;position:relative;box-shadow:inset 0 -1px 0 rgba(0,0,0,.14);cursor:pointer}
 .swatch:hover{filter:brightness(1.06)}
+.swatch>*{filter:var(--glow,none)}
 /* A translucent filament is the color with light getting through it, drawn as
    a sheen falling across gloss rather than as a chequer — a chequer is a
    graphics-app convention borrowed from outside, and its pattern competes with
@@ -383,7 +384,7 @@ body.dragging{cursor:grabbing;user-select:none}
    The first background layer sits on top, so the highlight is listed before the
    color it falls across. */
 .swatch.clear{background-image:linear-gradient(100deg,transparent 34%,rgba(255,255,255,.34) 44%,
-  rgba(255,255,255,.10) 52%,transparent 62%),
+  rgba(255,255,255,.10) 52%,transparent 62%),var(--finish,none),
   linear-gradient(100deg,var(--solid) 0 20%,var(--tint) 40% 60%,var(--solid) 80% 100%)}
 .sw-name{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:16px;
          white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -623,7 +624,8 @@ body.dragging{cursor:grabbing;user-select:none}
   import * as Swatches from "./src/swatches.js";
   import * as Spools from "./src/spools.js";
   import * as Uses from "./src/uses.js";
-  Object.assign(window, { Mesh, Drying, Polymaker, Batch, Color, Alarms, Intake, Desiccant, Reminders, Setup, Wheel, Swatches, Spools, Uses });
+  import * as Finish from "./src/finish.js";
+  Object.assign(window, { Mesh, Drying, Polymaker, Batch, Color, Alarms, Intake, Desiccant, Reminders, Setup, Wheel, Swatches, Spools, Uses, Finish });
   window.bridged();
 </script>
 
@@ -1109,7 +1111,7 @@ function spoolHTML(s, n = 1) {
   return `<div class="spool${flash.has(s.id) ? " flash" : ""}${n > 1 ? " stacked" : ""}" data-id="${s.id}" tabindex="0" role="button"
       aria-label="${esc(w.brand)} ${esc(w.material)} ${esc(w.colorName)}${stateWords(s).map(t => ", " + t).join("")}${says}">
     ${n > 1 ? `<span class="stack">${n}</span>` : ""}
-    <div class="disc" style="--c:${esc(w.hex)};--bore:${Color.bore(w.hex)};--fill:${fill(s)}">
+    <div class="disc" style="${Finish.discVars(w, esc)};--fill:${fill(s)}">
       <div class="flange"></div><div class="wind"></div><div class="hub"></div>
     </div>
     <div class="brand">${esc(w.brand)}</div>
@@ -1144,7 +1146,7 @@ function spoolChip(s, n = 1) {
   return `<div class="spool mini${flash.has(s.id) ? " flash" : ""}" data-id="${s.id}" tabindex="0" role="button"
       title="${esc(w.brand)} ${esc(w.colorName)}${stateWords(s).map(t => " · " + t).join("")}"
       aria-label="${esc(w.brand)} ${esc(w.material)} ${esc(w.colorName)}">
-    <span class="disc" style="--c:${esc(w.hex)};--bore:${Color.bore(w.hex)};--fill:${fill(s)}">
+    <span class="disc" style="${Finish.discVars(w, esc)};--fill:${fill(s)}">
       <span class="flange"></span><span class="wind"></span><span class="hub"></span>
     </span>${esc(w.material)}${Swatches.rollMarks(w, esc)}${n > 1 ? `<span class="xn">×${n}</span>` : ""}${s.sealed ? `<span class="sealed-dot"></span>` : ""}${(() => {
       const d = dryState(s);
@@ -1638,7 +1640,7 @@ function spoolForm(existing, swatchId) {
   const wid = existing ? existing.swatchId : swatchId;
   const w = swatch(wid) || GONE;
   const s = existing || { low: false, sealed: true, ordered: false, driedAt: today() };
-  modal(Spools.formHTML(s, { existing, esc, w, drying: dryingOn(), bore: Color.bore(w.hex) }), scrim => {
+  modal(Spools.formHTML(s, { existing, esc, w, drying: dryingOn() }), scrim => {
     scrim.querySelector("#f-swap").onclick = () => { close(); swatchPicker(pick => spoolForm(existing, pick)); };
     scrim.querySelector("#f-sealed").onchange = e => {
       const wrap = scrim.querySelector("#f-dried-wrap");
@@ -1679,7 +1681,7 @@ function swatchPicker(onPick) {
   const list = sortedSwatches();
   modal(`<h2>Which color?</h2>
     <div class="swatches" style="max-height:52vh;overflow:auto;margin-bottom:12px">
-      ${list.map(sw => `<button class="swatch${sw.transparent ? " clear" : ""}" data-pick="${sw.id}" style="${swatchPaint(sw)};padding:11px 12px">
+      ${list.map(sw => `<button class="swatch${sw.transparent ? " clear" : ""}" data-pick="${sw.id}" style="${Finish.paint(sw, esc)};padding:11px 12px">
         <span class="sw-name" style="font-size:14px">${esc(sw.colorName)}</span>
         <span class="sw-meta">${esc(sw.brand)} · ${esc(sw.material)}</span>
       </button>`).join("") || `<p class="empty-note">No colors yet — add one in the Swatches tab, then come back.</p>`}
@@ -1716,7 +1718,7 @@ function openSpool(id) {
     : `Dried ${esc(fmtDate(s.driedAt))} · good for about ${dur(d.window - d.days)} more here`;
 
   const drop = dryingOn() && !s.sealed && d.level !== null ? droplet(d.level, dropTitle(s, d), d.level >= 3 ? "warn" : "") : "";
-  modal(Spools.detailHTML(s, { esc, w, where, opts, drop, dryLine, bore: Color.bore(w.hex), fill: fill(s),
+  modal(Spools.detailHTML(s, { esc, w, where, opts, drop, dryLine, fill: fill(s),
     stale: d.stale, zone: (here && here.zone) || "", reorder: inReorder(s.id), drying: dryingOn() }), scrim => {
     scrim.querySelector("#d-move").onchange = e => {
       const v = e.target.value; if (!v) return;
@@ -2296,7 +2298,6 @@ document.addEventListener("click", e => {
 /* A record of colors, not of plastic. Spools feed it automatically and it
    keeps the entry after the last roll is gone — that's the whole point. */
 
-const swatchPaint = sw => Swatches.paint(sw, esc);
 const sortedSwatches = () => Color.sortSwatches(state.swatches);
 const swatchStock = sw => state.spools.filter(s => s.swatchId === sw.id && !inReorder(s.id)).length;
 /* Where every roll of a color is, cut down to what the ordering cares about.
@@ -2734,12 +2735,7 @@ function swatchForm(existing) {
   modal(Swatches.formHTML(sw, { existing, n, esc, materials: MATERIALS, cameraIcon: CAMERA_ICON,
     brands: [...new Set(state.swatches.map(x => x.brand))] }), scrim => {
     const picker = scrim.querySelector("#w-hex"), code = scrim.querySelector("#w-code");
-    /* Accept 1b1b1d, #1b1b1d or #1B1 and settle on one canonical form. */
-    const clean = v => {
-      let x = (v || "").trim().replace(/^#/, "");
-      if (/^[0-9a-f]{3}$/i.test(x)) x = x.split("").map(c => c + c).join("");
-      return /^[0-9a-f]{6}$/i.test(x) ? "#" + x.toUpperCase() : null;
-    };
+    const clean = Color.cleanHex;
     /* The chip is the current color and the field is the same thing spelled
        out; whichever moves, this is what keeps the two in step. */
     let current = clean(sw.hex) || "#3E7BD1";
@@ -2747,17 +2743,20 @@ function swatchForm(existing) {
       current = next;
       picker.style.background = next;
       code.value = next;
+      look.redraw();
     };
     picker.onclick = () => Wheel.open(current, setHex);
-    code.oninput = () => { const c = clean(code.value); if (c) { current = c; picker.style.background = c; } };
+    code.oninput = () => { const c = clean(code.value); if (c) { current = c; picker.style.background = c; look.redraw(); } };
     code.onblur = () => setHex(clean(code.value) || current);
 
     /* Straight to the live camera. The file input is only the fallback for when
        there is no camera to open — a desktop, or a refused permission — and it
        doubles as a way to use a picture taken earlier. */
     const shot = scrim.querySelector("#w-shot");
-    const apply = setHex;
-    scrim.querySelector("#w-cam").onclick = () => sampleColor(apply, () => shot.click());
+    let apply = setHex;   /* whichever color the camera was opened for */
+    const sample = to => { apply = to; sampleColor(to, () => shot.click()); };
+    scrim.querySelector("#w-cam").onclick = () => sample(setHex);
+    const look = Finish.wireField(scrim, sw, { base: () => current, pick: Wheel.open, sample, cameraIcon: CAMERA_ICON });
     shot.onchange = async () => {
       const file = shot.files && shot.files[0];
       shot.value = "";   /* so the same picture can be reused without reopening the form */
@@ -2831,6 +2830,7 @@ function swatchForm(existing) {
       colorName: scrim.querySelector("#w-name").value.trim() || "Unnamed",
       hex: clean(code.value) || current,
       transparent: scrim.querySelector("#w-clear").checked,
+      ...look.read(),
       printed: scrim.querySelector("#w-print").checked,
       note: Swatches.noteFrom(nkind, scrim.querySelector("#w-note").value.trim()),
       retired: scrim.querySelector("#w-retired").checked,
@@ -2839,8 +2839,7 @@ function swatchForm(existing) {
     scrim.querySelector("#w-save").onclick = () => {
       const data = read();
       if (existing) { Object.assign(existing, data); close(); save(); render(); return; }
-      const w = Object.assign({ id: uid("sw-") }, data);
-      state.swatches.push(w);
+      state.swatches.push({ id: uid("sw-"), ...data });
       close(); save(); render();
     };
     const del = scrim.querySelector("#w-del");
