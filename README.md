@@ -32,6 +32,11 @@ Sorted by color and kept as a record after the last spool is gone.
 
 <img src="docs/screenshots/swatches.png" width="260" alt="The swatch library, ordered by color">
 
+**▣ Marble, wood, gradient and silk.**\
+A gradient takes up to five colors, and silk adds a shine to any of them.
+
+<img src="docs/screenshots/finishes.png" width="260" alt="Marble, wood, gradient and silk filaments, each as a roll and as a swatch">
+
 **▣ Which filaments you used for which models**\
 It also reads a sliced `.3mf` to see which colors a print used, and draws a
 thumbnail from a plain `.stl`.

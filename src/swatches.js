@@ -3,18 +3,7 @@
  * `esc` arrives as an argument for the same reason it does in setup.js:
  * index.html defines it and cannot import anything. */
 
-import * as Color from "./color.js";
-
-/* The inline half of a swatch's paint job. Opaque ones set a flat background;
-   translucent ones hand the stylesheet the true color and a thinned copy, and
-   let it do the layering.
-
-   Both take their label color from the raw hex, because both ends of a
-   translucent row are the raw hex — the name sits on one, the stock count on
-   the other. */
-export const paint = (sw, esc) => (sw.transparent
-  ? `--solid:${esc(sw.hex)};--tint:${esc(sw.hex)}${Color.CLEAR_HEX};color:${Color.readable(sw.hex)}`
-  : `background:${esc(sw.hex)};color:${Color.readable(sw.hex)}`);
+import * as Finish from "./finish.js";
 
 /* Whether you have actually printed this color and can hold the result in your
  * hand. A hex is a claim about a filament; a printed chip is the evidence, and
@@ -211,7 +200,7 @@ const noteLine = (sw, esc) => (hasNote(sw)
   : "");
 
 export const rowHTML = (sw, stock, esc) =>
-  `<button class="swatch${sw.transparent ? " clear" : ""}" data-swatch="${sw.id}" style="${paint(sw, esc)}">
+  `<button class="swatch${sw.transparent ? " clear" : ""}" data-swatch="${sw.id}" style="${Finish.paint(sw, esc)}">
     <span class="sw-name">${esc(sw.colorName)}</span>
     <span class="sw-meta">${esc(sw.brand)} · ${esc(sw.material)}</span>
     <span class="sw-hex">${esc(sw.hex.toUpperCase())}</span>
@@ -255,6 +244,7 @@ export const formHTML = (sw, p) => `<h2>${p.existing ? "Swatch" : "Add a swatch"
       <a class="btn ghost tiny linkbtn" id="w-find" href="https://filamentcolors.xyz/colormatch/" target="_blank" rel="noopener noreferrer">Match by hex ↗</a>
     </div>
   </div>
+  ${Finish.fieldHTML(sw)}
   <div class="field"><label>Note</label>
     <div class="chips" style="margin-bottom:7px">${NOTE_KINDS.map(k =>
       `<button type="button" class="btn tiny${(sw.note && sw.note.kind || "") === k.key ? " on" : ""}" data-nkind="${k.key}"

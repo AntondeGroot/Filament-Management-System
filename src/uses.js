@@ -7,6 +7,8 @@
  * `esc` arrives as an argument for the same reason it does in swatches.js:
  * index.html defines it and cannot import anything. */
 
+import * as Finish from "./finish.js";
+
 /* Long enough for "light blue — pawns and field", short enough to stay one
    line under the color on a phone. */
 export const NOTE_MAX = 60;
@@ -35,7 +37,7 @@ const label = (use, sw, none) => {
    field under the picker, saved as you type. */
 export function rowHTML({ projectId, use, slot, sw, editable }, esc) {
   const ref = `${projectId}|${slot}`;
-  const dot = `<span class="dot" style="background:${esc(sw ? sw.hex : use.color || "#B9B7B0")}"></span>`;
+  const dot = `<span class="dot" style="background:${sw ? Finish.background(sw, esc) : esc(use.color || "#B9B7B0")}"></span>`;
   const grams = `<span class="g">${use.grams ? use.grams + " g" : ""}</span>`;
   if (!editable) {
     const note = use.note ? `<span class="un">${esc(use.note)}</span>` : "";

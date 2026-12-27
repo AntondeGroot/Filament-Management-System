@@ -23,6 +23,7 @@ import { createServer } from "node:http";
 import { dirname, extname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { renderFinishSamples } from "./finish-samples.mjs";
 import { renderSocialPreview } from "./social-preview.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -264,6 +265,7 @@ try {
     console.log(`  ${shot.file.padEnd(18)} ${shot.note}`);
   }
 
+  await renderFinishSamples(cdp, { url: `http://127.0.0.1:${PORT}/index.html`, out: OUT, phone: PHONE });
   await renderSocialPreview(cdp, ROOT);
   cdp.close();
 } finally {
@@ -276,4 +278,4 @@ try {
   await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => {});
 }
 
-console.log(`\nWrote ${SHOTS.length} screenshots to docs/screenshots/`);
+console.log(`\nWrote ${SHOTS.length + 1} screenshots to docs/screenshots/`);
